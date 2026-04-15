@@ -2,6 +2,9 @@
 parallax.ini
 default.ini
 
+# Email copy — not needed in the repository
+parallax.txt
+
 # Python bytecode
 __pycache__/
 *.pyc
