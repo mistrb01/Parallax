@@ -1,0 +1,14 @@
+# Machine-specific config — each user keeps their own copy
+parallax.ini
+default.ini
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS noise
+.DS_Store
+
+# VS Code workspace settings (optional — remove this line if you want to share them)
+.vscode/
