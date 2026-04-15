@@ -84,7 +84,7 @@ def load_ini() -> dict:
     """
     if os.path.exists(INI_PATH):
         cfg = configparser.ConfigParser()
-        cfg.read(INI_PATH)
+        cfg.read(INI_PATH, encoding='utf-8')
         raw = {key: cfg.get("Filters", key, fallback=default)
                for key, default in INI_DEFAULTS.items()}
         return _parse_ini_to_lists(raw)
@@ -97,7 +97,7 @@ def load_ini() -> dict:
 def save_ini(raw: dict):
     """Write filter patterns to parallax.ini, preserving any saved paths."""
     cfg = configparser.ConfigParser()
-    cfg.read(INI_PATH)
+    cfg.read(INI_PATH, encoding='utf-8')
     paths = {
         "last_left":  cfg.get("Paths", "last_left",  fallback=""),
         "last_right": cfg.get("Paths", "last_right", fallback=""),
@@ -110,7 +110,7 @@ def load_paths() -> tuple:
     if not os.path.exists(INI_PATH):
         return "", ""
     cfg = configparser.ConfigParser()
-    cfg.read(INI_PATH)
+    cfg.read(INI_PATH, encoding='utf-8')
     return (cfg.get("Paths", "last_left",  fallback=""),
             cfg.get("Paths", "last_right", fallback=""))
 
@@ -118,7 +118,7 @@ def load_paths() -> tuple:
 def save_paths(left: str, right: str):
     """Persist the last-used folder paths to parallax.ini, preserving filters."""
     cfg = configparser.ConfigParser()
-    cfg.read(INI_PATH)
+    cfg.read(INI_PATH, encoding='utf-8')
     raw = {key: cfg.get("Filters", key, fallback=default)
            for key, default in INI_DEFAULTS.items()}
     _write_ini(raw, paths={"last_left": left, "last_right": right})
@@ -164,7 +164,7 @@ def _write_ini(raw: dict, paths: dict = None):
             f"last_right = {paths.get('last_right', '')}",
             "",
         ]
-    with open(INI_PATH, "w") as f:
+    with open(INI_PATH, "w", encoding='utf-8') as f:
         f.write("\n".join(lines))
 
 
@@ -608,8 +608,11 @@ class FolderCompareApp(tk.Tk):
         self._filters_raw    = _ini_lists_to_raw(self._filters_parsed)  # dict of strs
 
         # ── Last-used paths (fall back to command-line args) ──────────────
-        if not left_dir and not right_dir:
-            left_dir, right_dir = load_paths()
+        saved_left, saved_right = load_paths()
+        if not left_dir:
+            left_dir = saved_left
+        if not right_dir:
+            right_dir = saved_right
 
         # ── State variables ───────────────────────────────────────────────
         self.left_root  = tk.StringVar(value=left_dir)
@@ -1623,7 +1626,9 @@ class FolderCompareApp(tk.Tk):
 # ════════════════════════════════════════════════════════════════════════════
 
 if __name__ == "__main__":
-    left_arg  = sys.argv[1] if len(sys.argv) > 1 else ""
-    right_arg = sys.argv[2] if len(sys.argv) > 2 else ""
+    # Strip trailing backslashes: on Windows, "C:\path\" passed in quotes
+    # causes the backslash to escape the closing quote, merging arguments.
+    left_arg  = sys.argv[1].rstrip("\\") if len(sys.argv) > 1 else ""
+    right_arg = sys.argv[2].rstrip("\\") if len(sys.argv) > 2 else ""
     app = FolderCompareApp(left_dir=left_arg, right_dir=right_arg)
     app.mainloop()

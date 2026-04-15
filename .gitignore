@@ -1,3 +1,6 @@
+# Claude Code project context — not needed in the repository
+CLAUDE.md
+
 # Machine-specific config — each user keeps their own copy
 parallax.ini
 default.ini

@@ -25,7 +25,7 @@ Once you can see the differences, you can copy, move, or sync files between the 
   - **macOS**: download from [python.org](https://www.python.org/downloads/) — tkinter is included.
     Alternatively, use Homebrew: `brew install python-tk`
   - **Windows**: standard Python installer includes tkinter
-  - **Linux**: install via your package manager, e.g. `sudo apt install python3-tk` (Debian/Ubuntu) or `sudo dnf install python3-tkinter` (Fedora)
+  - **Linux**: install via your package manager, e.g. `sudo apt install python3-tk` (Debian/Ubuntu) or `sudo dnf install python3-tkinter` (Fedora) — **not tested**
 
 ---
 
